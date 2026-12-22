@@ -18,6 +18,7 @@ details{margin-top:24px}
 <h1>Yumin's Local Link Site</h1>
 <p>집 PC에서 도는 도구 모음. 이 페이지는 PC가 꺼져 있어도 열립니다.</p>
 <p>PC 도구는 <b>이 기기의 Tailscale이 켜져 있을 때만</b> 열립니다. 상태가 "응답 없음"이면 PC가 꺼졌거나 잠들었거나, Tailscale 또는 그 도구가 꺼진 것입니다.</p>
+<p id="hint" hidden><b>"확인 못 함"은 꺼졌다는 뜻이 아닙니다.</b> 브라우저가 물으면 "로컬 네트워크 접근"을 허용해 주세요(이미 막았다면 주소창 옆 사이트 설정에서). 허용하지 않아도 링크는 눌러서 열 수 있습니다.</p>
 <button id="again">상태 다시 확인</button>
 
 <h2>PC에서 도는 도구</h2>
@@ -37,6 +38,7 @@ details{margin-top:24px}
 <a class="card" href="https://claude.ai/" rel="noopener"><b>Claude</b></a>
 
 <details><summary>패치노트</summary>
+<p>2026-12-23 고침: 공개 주소에서 브라우저가 확인을 막으면 켜진 도구도 "응답 없음"으로 보이던 것을 "확인 못 함"으로 바꿨습니다.</p>
 <p>2026-12-23 Antigravity 모바일 앱과 Codex 원격 안내 추가. 두 앱의 휴대폰 연결은 아직 직접 해 보지 않았습니다.</p>
 <p>2026-12-23 첫 버전: PC 도구 5개, 원격 도구 3개, 웹 서비스 4개. 상태 표시는 여는 기기에서 직접 확인하며, 휴대폰 브라우저에서의 동작은 아직 확인하지 못했습니다.</p>
 </details>
@@ -59,12 +61,24 @@ const cards = LOCAL.map(([name, path, about, probe]) => {
   return [HOST + (probe || path), st];
 });
 // 내용은 읽지 않고 응답이 오는지만 본다.
+// 공개 페이지에서 내 PC 주소를 확인하려면 브라우저의 '로컬 네트워크' 허용이 필요하다.
+async function allowed() {
+  for (const name of ['local-network', 'local-network-access']) {
+    try { return (await navigator.permissions.query({name})).state === 'granted'; } catch {}
+  }
+  return true; // 이런 제한이 없는 브라우저
+}
 function check() {
+  document.getElementById('hint').hidden = true;
   for (const [url, st] of cards) {
     st.className = 'st'; st.textContent = '확인 중…';
     fetch(url, {mode: 'no-cors', cache: 'no-store', signal: AbortSignal.timeout(8000)})
       .then(() => { st.className = 'st on'; st.textContent = '● 응답'; },
-            () => { st.className = 'st off'; st.textContent = '● 응답 없음'; });
+            async () => {
+              if (await allowed()) { st.className = 'st off'; st.textContent = '● 응답 없음'; return; }
+              st.className = 'st'; st.textContent = '확인 못 함';
+              document.getElementById('hint').hidden = false;
+            });
   }
 }
 document.getElementById('again').onclick = check;
