@@ -42,17 +42,18 @@ details{margin-top:24px}
 const HOST = 'https://desktop-m1muh4r.tail2572c2.ts.net';
 const LOCAL = [
   ['채팅 중계기', ':8445/', 'Claude·Codex·Antigravity 대화 모아 보기와 지시. 처음 여는 기기는 토큰 주소가 한 번 필요합니다.'],
-  ['DeskRPG 오피스', '/', 'AI 직원 사무실'],
-  ['DeskRPG 모바일', '/m', '휴대폰용 화면'],
+  ['DeskRPG 오피스', '/', 'AI 직원 사무실', '/favicon.ico'],
+  ['DeskRPG 모바일', '/m', '휴대폰용 화면', '/favicon.ico'],
   ['Anima (그림 생성)', ':8443/', 'ComfyUI 프롬프트 페이지'],
   ['프로젝트 문서함', ':8444/', 'Github 폴더의 문서 보기']
 ];
 const box = document.getElementById('local');
-const cards = LOCAL.map(([name, path, about]) => {
+const cards = LOCAL.map(([name, path, about, probe]) => {
   const a = document.createElement('a'); a.className = 'card'; a.href = HOST + path; a.rel = 'noopener';
   const b = document.createElement('b'), st = document.createElement('span'), p = document.createElement('p');
   st.className = 'st'; p.textContent = about; b.append(name, st); a.append(b, p); box.append(a);
-  return [HOST + path, st];
+  // 로그인 때문에 계속 넘겨 보내는 화면은 넘기지 않는 파일로 확인한다
+  return [HOST + (probe || path), st];
 });
 // 내용은 읽지 않고 응답이 오는지만 본다.
 function check() {
