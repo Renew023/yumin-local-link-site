@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Yumin's Local Link Site</title>
+<style>
+:root{color-scheme:dark}
+body{margin:0 auto;max-width:720px;padding:20px;background:#0e0f13;color:#eceef3;font:15px/1.6 system-ui,"Malgun Gothic",sans-serif}
+h1{font-size:22px;margin:0}h2{font-size:14px;color:#8d93a3;margin:24px 0 8px}
+p{margin:4px 0;color:#8d93a3;font-size:13px}
+.card{display:block;background:#1c1f27;border-radius:16px;padding:14px 16px;margin-bottom:10px;color:inherit;text-decoration:none}
+.card b{display:flex;justify-content:space-between;gap:10px}
+.st{font-weight:400;font-size:12px;white-space:nowrap;color:#8d93a3}.st.on{color:#4ed39a}.st.off{color:#e8796f}
+button{font:inherit;color:#fff;background:#5b6af0;border:0;border-radius:12px;padding:8px 14px;margin-top:10px}
+details{margin-top:24px}
+</style>
+<h1>Yumin's Local Link Site</h1>
+<p>집 PC에서 도는 도구 모음. 이 페이지는 PC가 꺼져 있어도 열립니다.</p>
+<p>PC 도구는 <b>이 기기의 Tailscale이 켜져 있을 때만</b> 열립니다. 상태가 "응답 없음"이면 PC가 꺼졌거나 잠들었거나, Tailscale 또는 그 도구가 꺼진 것입니다.</p>
+<button id="again">상태 다시 확인</button>
+
+<h2>PC에서 도는 도구</h2>
+<div id="local"></div>
+
+<h2>원격으로 PC를 다루는 것</h2>
+<a class="card" href="https://claude.ai/code" rel="noopener"><b>Claude Remote Control</b><p>PC의 Claude 작업을 휴대폰·웹에서 이어 하기. Claude 앱의 Code 탭에서도 열립니다.</p></a>
+<a class="card" href="https://remotedesktop.google.com/access" rel="noopener"><b>Chrome 원격 데스크톱</b><p>PC 화면 전체를 원격 조작</p></a>
+<a class="card" href="https://login.tailscale.com/admin/machines" rel="noopener"><b>Tailscale 기기 목록</b><p>PC가 연결돼 있는지 확인. PC 도구에 들어가려면 이게 켜져 있어야 합니다.</p></a>
+
+<h2>웹 서비스</h2>
+<a class="card" href="https://gemini.google.com/app" rel="noopener"><b>Gemini</b></a>
+<a class="card" href="https://chatgpt.com/" rel="noopener"><b>ChatGPT</b></a>
+<a class="card" href="https://labs.google/fx/tools/flow" rel="noopener"><b>Google Flow</b></a>
+<a class="card" href="https://claude.ai/" rel="noopener"><b>Claude</b></a>
+
+<details><summary>패치노트</summary>
+<p>2026-12-23 첫 버전: PC 도구 5개, 원격 도구 3개, 웹 서비스 4개. 상태 표시는 여는 기기에서 직접 확인하며, 휴대폰 브라우저에서의 동작은 아직 확인하지 못했습니다.</p>
+</details>
+
+<script>
+const HOST = 'https://desktop-m1muh4r.tail2572c2.ts.net';
+const LOCAL = [
+  ['채팅 중계기', ':8445/', 'Claude·Codex·Antigravity 대화 모아 보기와 지시. 처음 여는 기기는 토큰 주소가 한 번 필요합니다.'],
+  ['DeskRPG 오피스', '/', 'AI 직원 사무실'],
+  ['DeskRPG 모바일', '/m', '휴대폰용 화면'],
+  ['Anima (그림 생성)', ':8443/', 'ComfyUI 프롬프트 페이지'],
+  ['프로젝트 문서함', ':8444/', 'Github 폴더의 문서 보기']
+];
+const box = document.getElementById('local');
+const cards = LOCAL.map(([name, path, about]) => {
+  const a = document.createElement('a'); a.className = 'card'; a.href = HOST + path; a.rel = 'noopener';
+  const b = document.createElement('b'), st = document.createElement('span'), p = document.createElement('p');
+  st.className = 'st'; p.textContent = about; b.append(name, st); a.append(b, p); box.append(a);
+  return [HOST + path, st];
+});
+// 내용은 읽지 않고 응답이 오는지만 본다.
+function check() {
+  for (const [url, st] of cards) {
+    st.className = 'st'; st.textContent = '확인 중…';
+    fetch(url, {mode: 'no-cors', cache: 'no-store', signal: AbortSignal.timeout(8000)})
+      .then(() => { st.className = 'st on'; st.textContent = '● 응답'; },
+            () => { st.className = 'st off'; st.textContent = '● 응답 없음'; });
+  }
+}
+document.getElementById('again').onclick = check;
+check();
+</script>
+</html>
